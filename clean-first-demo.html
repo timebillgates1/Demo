@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퍼스트종합청소 (제안용 데모)</title>
+<style>
+  :root { --ink:#1f2328; --sub:#5b6470; --line:#e3e6ea; --bg:#f4f8f9; --accent:#1f7a8c; --accent-soft:#e3f1f4; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  .wrap { max-width:560px; margin:0 auto; padding:20px 16px 96px; }
+  .demo-badge { font-size:12px; color:var(--sub); text-align:center; margin-bottom:12px; }
+  .hero { background:linear-gradient(135deg,#dff0f3,#f4fafb); border-radius:16px; padding:28px 20px; margin-bottom:16px; }
+  .hero h1 { font-size:26px; margin:0 0 6px; }
+  .hero p { margin:0 0 16px; color:var(--sub); }
+  .hero a { display:inline-block; background:var(--accent); color:#fff; padding:11px 18px; border-radius:10px; text-decoration:none; font-weight:700; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .card h2 { font-size:17px; margin:0 0 12px; }
+  label.q { display:block; font-weight:600; margin:14px 0 6px; font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips input { display:none; }
+  .chips label { border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:14px; cursor:pointer; background:#fff; }
+  .chips input:checked + label { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .val { font-weight:700; color:var(--accent); }
+  .stepper { display:flex; align-items:center; gap:10px; }
+  .stepper button { width:34px; height:34px; border:1px solid var(--line); background:#fff; border-radius:8px; font-size:18px; cursor:pointer; }
+  .stepper span { min-width:24px; text-align:center; font-weight:700; }
+  .result { margin-top:16px; padding:14px; background:var(--accent-soft); border-radius:10px; }
+  .result .big { font-size:22px; font-weight:800; color:var(--accent); }
+  .result small { display:block; color:var(--sub); margin-top:6px; font-size:12px; }
+  .str { display:grid; gap:10px; }
+  .str div { border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .str b { display:block; margin-bottom:2px; }
+  .faq-log { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+  .bubble { padding:9px 12px; border-radius:12px; font-size:14px; max-width:85%; }
+  .bot { background:#f1f2f4; align-self:flex-start; }
+  .me { background:var(--accent); color:#fff; align-self:flex-end; }
+  .quick { display:flex; flex-wrap:wrap; gap:6px; }
+  .quick button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  input[type=text], input[type=tel], textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:15px; font-family:inherit; }
+  textarea { min-height:70px; resize:vertical; }
+  .consent { font-size:13px; color:var(--sub); background:#fafafa; border:1px solid var(--line); border-radius:8px; padding:10px; margin-top:12px; }
+  .consent label { display:flex; gap:8px; align-items:flex-start; color:var(--ink); font-weight:600; margin-top:8px; }
+  button.primary { width:100%; margin-top:14px; padding:13px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  button.primary:disabled { background:#b9c7ca; cursor:not-allowed; }
+  .done { display:none; text-align:center; padding:12px; color:var(--accent); font-weight:700; }
+  footer { text-align:center; font-size:12px; color:var(--sub); margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-badge">※ 퍼스트종합청소 제안용 데모예요. 해당 업체의 공식 페이지가 아니에요. 문구·단가는 예시이고 대표님 자료로 바꿔 드려요.</div>
+
+  <header class="hero">
+    <h1>퍼스트종합청소</h1>
+    <p>아산 입주청소 · 키엘 세제 · UV 살균 · 피톤치드까지 · 30초 예상 견적</p>
+    <a href="#estimate">30초 예상 견적 보기</a>
+  </header>
+
+  <section class="card">
+    <h2>왜 퍼스트종합청소일까요?</h2>
+    <div class="str">
+      <div><b>키엘 세제 사용</b>피부에 닿는 곳까지 안심할 수 있는 세제를 써요.</div>
+      <div><b>UV 살균·피톤치드</b>청소 후 살균과 피톤치드로 마무리해요.</div>
+      <div><b>빠른 응답</b>문의 주시면 하루 안에 연락드려요.</div>
+    </div>
+  </section>
+
+  <section class="card" id="estimate">
+    <h2>30초 예상 견적</h2>
+
+    <label class="q">청소 종류</label>
+    <div class="chips">
+      <input type="radio" name="type" id="t-move-in" value="empty" checked><label for="t-move-in">입주청소 (빈집)</label>
+      <input type="radio" name="type" id="t-living" value="living"><label for="t-living">거주청소 (짐 있음)</label>
+      <input type="radio" name="type" id="t-move-out" value="empty2"><label for="t-move-out">이사 나갈 때</label>
+    </div>
+
+    <label class="q">평수 <span class="val" id="area-val">32평</span></label>
+    <input type="range" id="area" min="10" max="60" value="32">
+
+    <label class="q">화장실 개수</label>
+    <div class="stepper">
+      <button type="button" data-step="-1">−</button><span id="bath">2</span><button type="button" data-step="1">+</button>
+    </div>
+
+    <label class="q">추가 옵션</label>
+    <div class="chips">
+      <input type="checkbox" id="o-phyto"><label for="o-phyto">피톤치드 시공</label>
+      <input type="checkbox" id="o-window"><label for="o-window">외부 창문</label>
+      <input type="checkbox" id="o-grout"><label for="o-grout">욕실 줄눈</label>
+      <input type="checkbox" id="o-aircon"><label for="o-aircon">에어컨 분해 세척 1대</label>
+    </div>
+
+    <div class="result">
+      예상 견적
+      <div class="big" id="price">-</div>
+      <small>사진이나 현장 확인 후 최종 금액을 안내드려요. 오염이 심한 경우 달라질 수 있어요.</small>
+    </div>
+  </section>
+
+  <section class="card" id="faq">
+    <h2>자주 묻는 질문</h2>
+    <div class="faq-log" id="log"><div class="bubble bot">안녕하세요! 궁금한 걸 눌러 보세요 🙂</div></div>
+    <div class="quick" id="quick"></div>
+  </section>
+
+  <section class="card" id="contact">
+    <h2>예약 · 상담 신청</h2>
+    <form id="form">
+      <label class="q" for="name">이름</label>
+      <input type="text" id="name" required>
+      <label class="q" for="phone">연락처</label>
+      <input type="tel" id="phone" placeholder="010-0000-0000" required>
+      <label class="q" for="memo">아파트명 · 희망 날짜 (선택)</label>
+      <textarea id="memo" placeholder="예) 탕정 OO아파트 32평, 1월 10일 입주"></textarea>
+      <div class="consent">
+        <b>개인정보 수집·이용 동의 (필수)</b><br>
+        · 수집 항목: 이름, 연락처, 상담 메모<br>
+        · 이용 목적: 견적 상담 및 예약 연락<br>
+        · 보유 기간: 상담 종료 후 6개월 뒤 파기<br>
+        · 동의하지 않으실 수 있으나, 이 경우 상담 신청이 어려워요.
+        <label><input type="checkbox" id="agree"> 위 내용에 동의합니다</label>
+      </div>
+      <button type="submit" class="primary" id="submit" disabled>상담 신청하기</button>
+      <div class="done" id="done">신청됐어요! 영업일 기준 하루 안에 연락드릴게요. (데모라 실제 전송은 되지 않아요)</div>
+    </form>
+  </section>
+
+  <footer>제안용 데모 · 실제 운영 페이지가 아니에요</footer>
+</div>
+
+<script>
+// ---- 예시 단가 (업체별로 여기만 수정) ----
+const RATE = { empty: 12000, living: 16000, empty2: 12000 }; // 평당
+const MIN_PRICE = 200000;      // 최소 금액
+const BASE_BATH = 2;           // 기본 포함 화장실 수
+const EXTRA_BATH = 30000;      // 추가 화장실 1개당
+const OPT = { phyto: 50000, window: 60000, grout: 150000, aircon: 80000 };
+const SPREAD = 0.1;
+
+const $ = s => document.querySelector(s);
+const fmt = n => (Math.round(n / 10000)).toLocaleString('ko-KR') + '만원';
+let bath = 2;
+
+function calc(){
+  const area = +$('#area').value; $('#area-val').textContent = area + '평';
+  const type = document.querySelector('input[name=type]:checked').value;
+  let total = Math.max(area * RATE[type], MIN_PRICE);
+  total += Math.max(0, bath - BASE_BATH) * EXTRA_BATH;
+  Object.keys(OPT).forEach(k => { if ($('#o-' + k).checked) total += OPT[k]; });
+  $('#price').textContent = `${fmt(total * (1 - SPREAD))} ~ ${fmt(total * (1 + SPREAD))}`;
+}
+document.querySelectorAll('#estimate input').forEach(el => el.addEventListener('input', calc));
+document.querySelectorAll('.stepper button').forEach(b => b.addEventListener('click', () => {
+  bath = Math.min(5, Math.max(1, bath + +b.dataset.step)); $('#bath').textContent = bath; calc();
+}));
+calc();
+
+// ---- FAQ (규칙 기반, 외부 API 없음 → 유지비 0원) ----
+const FAQ = [
+  ['몇 시간 걸려요?', '32평 빈집 기준 2~3명이 6~8시간 정도 걸려요.'],
+  ['당일 예약도 돼요?', '일정이 비어 있으면 가능해요. 입주 1~2주 전에 예약하시면 원하는 날짜 잡기 쉬워요.'],
+  ['어떤 세제를 써요?', '친환경 세제를 기본으로 쓰고, 찌든 때만 전용 세제로 처리해요.'],
+  ['끝나고 마음에 안 들면요?', '3일 안에 말씀 주시면 무료로 다시 방문해요.'],
+  ['결제는 언제 해요?', '청소가 끝나고 함께 확인하신 뒤에 결제하시면 돼요.'],
+  ['새집증후군도 잡아 줘요?', '피톤치드 시공 옵션을 추가하시면 청소 후 바로 시공해 드려요.']
+];
+const log = $('#log'), quick = $('#quick');
+FAQ.forEach(([q, a]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = q;
+  b.onclick = () => { add(q, 'me'); setTimeout(() => add(a, 'bot'), 300); };
+  quick.appendChild(b);
+});
+function add(t, who){ const d = document.createElement('div'); d.className = 'bubble ' + who; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+
+$('#agree').addEventListener('change', e => $('#submit').disabled = !e.target.checked);
+$('#form').addEventListener('submit', e => { e.preventDefault(); $('#done').style.display = 'block'; $('#submit').style.display = 'none'; });
+</script>
+</body>
+</html>
