@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>PDF 견적서·청구서 웹앱 — 제안용 예시 데모 | OO인테리어</title>
+<style>
+  :root{
+    --ink:#1C1830; --ink2:#5C5678; --ink3:#8B85A8;
+    --line:#E7E2F6; --line2:#D9D3EE;
+    --bg:#F5F2FC; --card:#FFFFFF;
+    --indigo:#4F46E5; --violet:#7C3AED; --indigo-deep:#312E81;
+    --amber:#F59E0B; --amber-soft:#FEF3C7; --amber-ink:#92400E;
+    --coral:#FB7185; --ok:#10B981; --danger:#DC2626;
+    --shadow:0 10px 30px rgba(38,24,86,.08), 0 2px 6px rgba(38,24,86,.05);
+    --radius:18px;
+    --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Noto Sans CJK KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.5;
+    background:
+      radial-gradient(1100px 520px at 88% -10%, #EDE9FE 0%, rgba(237,233,254,0) 62%),
+      radial-gradient(900px 480px at 0% 105%, #FDEBD3 0%, rgba(253,235,211,0) 58%),
+      linear-gradient(180deg,#FAF8FF 0%, #F3F0FB 100%);
+    min-height:100vh;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  input,textarea{outline:none}
+  input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #A5B4FC;outline-offset:2px}
+  ::selection{background:#DDD6FE}
+
+  /* ---------- demo banner ---------- */
+  .demo-banner{
+    position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+    padding:9px 18px; color:#F7F3FF; font-size:12.5px; letter-spacing:-.01em;
+    background:linear-gradient(90deg,#241A54 0%,#3B1D6E 46%,#5A2A1C 100%);
+    border-bottom:1px solid rgba(251,191,36,.28);
+  }
+  .demo-banner .dot{width:7px;height:7px;border-radius:50%;background:#FBBF24;box-shadow:0 0 0 4px rgba(251,191,36,.18);flex:none}
+  .demo-banner strong{color:#FDE68A;font-weight:800}
+  .demo-banner .sep{opacity:.35}
+  .demo-banner span:last-child{opacity:.85}
+
+  /* ---------- app bar ---------- */
+  .appbar{
+    position:sticky; top:37px; z-index:50;
+    display:flex; align-items:center; gap:18px; padding:12px 26px;
+    background:rgba(255,255,255,.82); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand-mark{
+    width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--indigo) 0%,var(--violet) 100%);
+    color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 14px rgba(79,70,229,.32);
+  }
+  .brand-name{font-size:15px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .brand-name .tag{font-size:10px;font-weight:800;letter-spacing:.06em;color:#92400E;background:var(--amber-soft);border:1px solid #FCD34D;border-radius:6px;padding:1px 6px}
+  .brand-sub{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc-tabs{display:flex;gap:4px;background:#F1EEFA;border:1px solid var(--line);padding:4px;border-radius:12px;margin-left:6px}
+  .doc-tabs button{
+    border:0;background:transparent;padding:7px 15px;border-radius:9px;font-weight:700;font-size:13px;color:var(--ink2);cursor:pointer;white-space:nowrap;
+    transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .doc-tabs button:hover{color:var(--ink)}
+  .doc-tabs button.active{background:#fff;color:var(--indigo);box-shadow:0 2px 8px rgba(38,24,86,.12)}
+  .appbar-actions{margin-left:auto;display:flex;gap:9px;align-items:center}
+  .btn{
+    border:0;border-radius:11px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+    transition:transform .12s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{color:#fff;background:linear-gradient(135deg,#4F46E5 0%,#7C3AED 100%);box-shadow:0 8px 18px rgba(79,70,229,.32)}
+  .btn.primary:hover{box-shadow:0 10px 22px rgba(79,70,229,.4)}
+  .btn.ghost{background:#fff;border:1px solid var(--line2);color:var(--ink2)}
+  .btn.ghost:hover{background:#FAF8FF;color:var(--ink)}
+  .btn .ic{font-size:14px;line-height:1}
+
+  /* ---------- layout ---------- */
+  .layout{
+    display:grid; grid-template-columns:minmax(440px, 540px) minmax(0, 1fr); gap:26px;
+    max-width:1500px; margin:0 auto; padding:24px 26px 56px; align-items:start;
+  }
+  .editor{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 16px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .card-title{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .card-title .num{
+    width:20px;height:20px;border-radius:7px;background:#EEF0FF;color:var(--indigo);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .card-hint{font-size:11.5px;color:var(--ink3);font-weight:500}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field.span2{grid-column:1 / -1}
+  .field label{font-size:11.5px;font-weight:700;color:var(--ink2);letter-spacing:-.01em}
+  .field input[type=text],.field input[type=number],.field input[type=date],.field textarea{
+    width:100%;border:1px solid var(--line2);background:#FBFAFF;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:600;color:var(--ink);
+    transition:border-color .15s,background .15s,box-shadow .15s;
+  }
+  .field input:hover,.field textarea:hover{border-color:#C7BFF0}
+  .field input:focus,.field textarea:focus{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .field textarea{resize:vertical;min-height:74px;line-height:1.55;font-weight:500}
+  .field .unit-wrap{position:relative}
+  .field .unit-wrap input{padding-right:34px}
+  .field .unit{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--ink3);font-weight:700;pointer-events:none}
+
+  /* logo / seal uploads */
+  .uploads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+  .upload-box{
+    display:flex;align-items:center;gap:10px;border:1px dashed #CFC8EF;border-radius:12px;padding:9px 10px;background:#FBFAFF;min-width:0;
+  }
+  .upload-thumb{width:36px;height:36px;border-radius:9px;background:#EEF0FF;color:var(--indigo);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none;overflow:hidden}
+  .upload-thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .upload-meta{min-width:0;flex:1}
+  .upload-meta b{display:block;font-size:12px;font-weight:800}
+  .upload-meta span{display:block;font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .upload-actions{display:flex;gap:4px;flex:none}
+  .mini-btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;color:var(--ink2);cursor:pointer}
+  .mini-btn:hover{background:#F5F3FF;color:var(--indigo)}
+  .mini-btn[hidden]{display:none}
+
+  /* items */
+  .preset-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+  .preset-chip{
+    border:1px solid #E3DDF8;background:#F8F6FF;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:700;color:#4C3F9E;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+    transition:background .15s,border-color .15s,transform .1s;
+  }
+  .preset-chip:hover{background:#EEEAFF;border-color:#C9BFF5}
+  .preset-chip:active{transform:translateY(1px)}
+  .preset-chip .plus{color:var(--indigo);font-weight:800}
+  .preset-label{width:100%;font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.01em;margin-bottom:1px}
+  .items-head{display:grid;grid-template-columns:minmax(0,1fr) 62px 104px 88px 30px;gap:7px;padding:0 2px 6px;font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:.01em}
+  .items-head span:nth-child(2),.items-head span:nth-child(3),.items-head span:nth-child(4){text-align:right}
+  .items-head span:last-child{text-align:center}
+  .item-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 104px 88px 30px;gap:7px;align-items:start;padding:7px 0;border-top:1px solid #F1EEFA}
+  .item-row:first-child{border-top:0;padding-top:0}
+  .item-name-wrap{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .item-row input{
+    width:100%;border:1px solid var(--line2);background:#FBFAFF;border-radius:9px;padding:7px 9px;font-size:12.5px;font-weight:700;min-width:0;
+  }
+  .item-row input.spec{font-weight:500;font-size:11.5px;color:var(--ink2);padding:5px 9px;border-style:dashed;background:#fff}
+  .item-row input.num{text-align:right;font-variant-numeric:tabular-nums}
+  .item-row input:focus{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .item-amount{display:flex;align-items:center;justify-content:flex-end;height:33px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--indigo-deep);padding-right:2px;white-space:nowrap}
+  .del-btn{
+    width:30px;height:33px;border:1px solid transparent;background:transparent;border-radius:9px;color:#B3ADC9;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;
+  }
+  .del-btn:hover{background:#FEF2F2;color:var(--danger);border-color:#FECACA}
+  .add-row-btn{
+    margin-top:10px;width:100%;border:1px dashed #BDB3EC;background:#FAF8FF;border-radius:12px;padding:10px;font-size:12.5px;font-weight:800;color:var(--indigo);cursor:pointer;
+  }
+  .add-row-btn:hover{background:#F1EDFF;border-color:#9C8FE8}
+  .items-foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11.5px;color:var(--ink3)}
+  .items-foot b{color:var(--ink2)}
+
+  /* adjs */
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#FBFAFF}
+  .toggle-row .t-meta b{display:block;font-size:12.5px;font-weight:800}
+  .toggle-row .t-meta span{display:block;font-size:11px;color:var(--ink3)}
+  .switch{position:relative;width:46px;height:26px;flex:none}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .switch .track{position:absolute;inset:0;border-radius:999px;background:#D9D3EE;transition:background .18s}
+  .switch .knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(30,20,70,.28);transition:transform .18s}
+  .switch input:checked + .track{background:linear-gradient(135deg,#4F46E5,#7C3AED)}
+  .switch input:checked ~ .knob{transform:translateX(20px)}
+  .switch input:focus-visible + .track{outline:2px solid #A5B4FC;outline-offset:2px}
+
+  /* ---------- preview ---------- */
+  .preview-wrap{min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .preview-head{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink2);font-weight:700;
+  }
+  .preview-head .pill-live{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;box-shadow:0 2px 6px rgba(38,24,86,.05)}
+  .preview-head .pill-live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.16);display:inline-block}
+  .preview-head .meta{color:var(--ink3);font-weight:600;font-size:11.5px}
+  .paper-scroll{width:100%;display:flex;justify-content:center;overflow-x:auto;padding:2px 2px 22px}
+
+  /* ---------- A4 sheet ---------- */
+  .sheet{
+    width:210mm; min-height:297mm; flex:none; background:#fff; color:#1B1830;
+    padding:15mm 14mm 12mm; border-radius:3px; font-size:10.5px; line-height:1.5; letter-spacing:-.005em;
+    box-shadow:0 28px 70px rgba(35,20,80,.18), 0 2px 8px rgba(35,20,80,.08);
+    display:flex; flex-direction:column; position:relative; overflow:hidden;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .sheet::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:5px;
+    background:linear-gradient(90deg,#312E81 0%,#4F46E5 42%,#7C3AED 74%,#F59E0B 100%);
+  }
+  .sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:10px;border-bottom:1.5px solid #1B1830}
+  .s-brand{display:flex;gap:10px;min-width:0;align-items:flex-start}
+  .s-logo{
+    width:44px;height:44px;border-radius:9px;flex:none;overflow:hidden;background:linear-gradient(135deg,#4F46E5,#7C3AED);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:-.02em;
+  }
+  .s-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .s-brand h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .s-brand p{margin:2px 0 0;font-size:9.2px;color:#54506E;line-height:1.5}
+  .s-brand p b{color:#2A2547;font-weight:700}
+  .s-title-wrap{text-align:right;flex:none;min-width:150px}
+  .s-title{margin:0;font-size:27px;font-weight:800;letter-spacing:.38em;text-indent:.38em;line-height:1.15}
+  .s-title-en{margin-top:1px;font-size:8.4px;font-weight:700;letter-spacing:.24em;color:#8B85A8}
+  .s-meta{margin-top:8px;font-size:9.2px;color:#54506E;line-height:1.65}
+  .s-meta b{color:#2A2547}
+  .s-meta .docno{display:inline-block;margin-top:2px;font-weight:800;color:#4F46E5;font-size:9.8px;letter-spacing:.02em}
+  .s-party{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:11px 0 9px}
+  .s-party .to{font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+  .s-party .to .label{font-size:9px;font-weight:800;color:#8B85A8;letter-spacing:.08em;margin-right:5px}
+  .s-party .to-addr{font-size:9.2px;color:#54506E;margin-top:2px}
+  .s-party .period{text-align:right;font-size:9.4px;color:#54506E;white-space:nowrap}
+  .s-party .period b{color:#1B1830}
+  .s-party .period .due{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:6px;background:#F3F1FF;color:#4338CA;font-weight:800;font-size:9.4px}
+
+  .s-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2px}
+  .s-table col.c-no{width:22px}.s-table col.c-qty{width:46px}.s-table col.c-price{width:88px}.s-table col.c-amt{width:96px}
+  .s-table th{
+    background:#312E81;color:#fff;font-size:9.2px;font-weight:700;letter-spacing:.02em;padding:5px 6px;text-align:left;
+  }
+  .s-table th.r{text-align:right}
+  .s-table td{border-bottom:.7px solid #DDD8EF;padding:6px 6px;vertical-align:top;font-size:9.6px}
+  .s-table td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .s-table td.c{text-align:center}
+  .s-table td .nm{font-weight:700;font-size:10px;color:#1B1830}
+  .s-table td .sp{font-size:8.6px;color:#77719A;margin-top:1px}
+  .s-table td.no{color:#8B85A8;font-size:8.8px;text-align:center;padding-top:8px}
+  .s-table tr.empty td{padding:16px 6px;text-align:center;color:#A8A2C0;font-size:9.4px}
+  .s-table tr.end td{padding:5px 6px;text-align:center;color:#B3ADC9;font-size:8.4px;border-bottom:.7px solid #DDD8EF}
+  .s-total-wrap{display:flex;justify-content:space-between;gap:14px;margin-top:10px;align-items:flex-start}
+  .s-words{flex:1;min-width:0}
+  .s-words .words-box{border:1px solid #D9D3EE;border-radius:7px;padding:7px 9px;background:#FBFAFF}
+  .s-words .words-label{font-size:8.2px;font-weight:800;color:#8B85A8;letter-spacing:.08em;margin-bottom:1px}
+  .s-words .words-val{font-size:11px;font-weight:800;letter-spacing:-.01em}
+  .s-words .deposit{margin-top:6px;font-size:8.8px;color:#54506E;line-height:1.55}
+  .s-words .deposit b{color:#2A2547}
+  .s-sum{width:216px;flex:none;border:1px solid #D9D3EE;border-radius:8px;overflow:hidden}
+  .s-sum-row{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;font-size:9.4px;color:#54506E;border-top:.7px solid #E7E3F6}
+  .s-sum-row:first-child{border-top:0}
+  .s-sum-row b{font-variant-numeric:tabular-nums;font-weight:700;color:#1B1830;font-size:9.8px}
+  .s-sum-row.disc b{color:#B45309}
+  .s-sum-row.grand{background:linear-gradient(135deg,#312E81 0%,#4F46E5 100%);color:#E4E1FA;padding:8px 10px}
+  .s-sum-row.grand span{font-weight:800;font-size:9.6px;letter-spacing:.02em}
+  .s-sum-row.grand b{color:#fff;font-size:13.5px;font-weight:800}
+
+  .s-notes{margin-top:11px;padding-top:9px;border-top:1px dashed #CFC9E8}
+  .s-notes .nt-title{font-size:8.6px;font-weight:800;color:#312E81;letter-spacing:.08em;margin-bottom:2px}
+  .s-notes .nt-body{font-size:8.9px;color:#54506E;white-space:pre-line;line-height:1.6}
+  .s-seal-area{position:absolute;right:14mm;bottom:27mm;width:58px;height:58px;pointer-events:none}
+  .s-seal{
+    width:100%;height:100%;border:2.4px solid #D0403B;border-radius:50%;color:#D0403B;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    font-size:7.3px;font-weight:800;line-height:1.18;letter-spacing:-.02em;transform:rotate(-7deg);opacity:.88;
+  }
+  .s-seal img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+  .sheet-foot{margin-top:auto;padding-top:11px}
+  .sheet-legal{border-top:1px solid #DDD8EF;padding-top:7px;font-size:8px;color:#8B85A8;line-height:1.55;display:flex;justify-content:space-between;gap:10px}
+  .sheet-legal .demo-flag{flex:none;font-weight:800;color:#92400E;background:#FEF3C7;border-radius:5px;padding:1px 6px;height:fit-content;font-size:7.6px;letter-spacing:.01em}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1180px){
+    .layout{grid-template-columns:1fr; padding:18px 16px 48px}
+    .editor{order:1}
+    .preview-wrap{order:2}
+    .appbar{flex-wrap:wrap;gap:10px;padding:10px 16px}
+    .appbar-actions{margin-left:0;width:100%;justify-content:flex-end}
+    .paper-scroll{justify-content:flex-start}
+  }
+  @media (max-width:720px){
+    .demo-banner{font-size:11.5px;padding:8px 12px;position:static}
+    .doc-tabs{order:3;margin-left:0;width:100%}
+    .doc-tabs button{flex:1}
+    .appbar{top:0}
+    .card-head{flex-wrap:wrap;gap:3px}
+    .card-title{white-space:nowrap}
+    .card-hint{flex-basis:100%}
+    .grid2,.uploads{grid-template-columns:1fr}
+    .items-head{display:none}
+    .item-row{grid-template-columns:1fr 1fr;padding:10px 0}
+    .item-name-wrap{grid-column:1 / -1}
+    .item-amount{justify-content:flex-start;height:auto;padding-top:2px}
+    .del-btn{width:100%;justify-content:flex-end}
+    .paper-scroll{zoom:.62}
+  }
+  @media (max-width:480px){
+    .paper-scroll{zoom:.5}
+  }
+
+  /* ---------- print (A4, clean) ---------- */
+  @page{size:A4;margin:0}
+  @media print{
+    html,body{background:#fff !important;margin:0 !important;padding:0 !important}
+    .demo-banner,.appbar,.editor,.preview-head,.preview-head *{display:none !important}
+    .layout{display:block !important;padding:0 !important;margin:0 !important;max-width:none !important;gap:0 !important}
+    .preview-wrap{display:block !important;padding:0 !important;gap:0 !important}
+    .paper-scroll{display:block !important;padding:0 !important;margin:0 !important;overflow:visible !important;zoom:1 !important}
+    .sheet{
+      width:210mm !important; min-height:auto !important; height:297mm !important;
+      margin:0 !important; border-radius:0 !important; box-shadow:none !important; overflow:visible !important;
+      page-break-after:avoid; break-after:avoid;
+    }
+    .s-seal-area{right:14mm;bottom:27mm}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner" role="note" aria-label="데모 안내">
+  <span class="dot" aria-hidden="true"></span>
+  <strong>제안용 예시 데모 · 가상 업체</strong>
+  <span class="sep" aria-hidden="true">|</span>
+  <span>업체·고객·금액은 모두 가상 예시이며, 입력한 내용은 서버로 전송되지 않고 이 브라우저에만 저장됩니다.</span>
+</div>
+
+<header class="appbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">견</div>
+    <div>
+      <div class="brand-name">PDF 견적서 웹앱 <span class="tag">DEMO</span></div>
+      <div class="brand-sub">OO인테리어 · 단일 HTML · 서버 저장 0</div>
+    </div>
+  </div>
+
+  <div class="doc-tabs" role="tablist" aria-label="문서 종류">
+    <button type="button" role="tab" data-doc="quote" class="active" aria-selected="true">견적서</button>
+    <button type="button" role="tab" data-doc="bill" aria-selected="false">청구서</button>
+    <button type="button" role="tab" data-doc="statement" aria-selected="false">거래명세서</button>
+  </div>
+
+  <div class="appbar-actions">
+    <button type="button" class="btn ghost" id="resetBtn" title="예시 데이터로 되돌리기">↺ 초기화</button>
+    <button type="button" class="btn primary" id="printBtn"><span class="ic" aria-hidden="true">▣</span> PDF 저장 · 인쇄 (A4)</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ===================== EDITOR ===================== -->
+  <section class="editor" aria-label="견적 입력">
+
+    <!-- 1. 문서 정보 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">1</span>문서 정보</div>
+        <div class="card-hint">문서 종류를 바꾸면 제목·번호·기한이 함께 바뀝니다</div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="issueDate">발행일</label>
+          <input id="issueDate" type="date" value="2026-12-22">
+        </div>
+        <div class="field">
+          <label for="validDays">유효기간 (일)</label>
+          <div class="unit-wrap"><input id="validDays" type="number" min="0" max="365" step="1" value="14"><span class="unit">일</span></div>
+        </div>
+        <div class="field span2">
+          <label for="docNoSuffix">문서번호</label>
+          <input id="docNoSuffix" type="text" value="2026-1222-001" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 공급자 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">2</span>공급자 (내 업체)</div>
+        <div class="card-hint">가상 업체 정보</div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="supName">상호</label><input id="supName" type="text" value="OO인테리어"></div>
+        <div class="field"><label for="supCeo">대표자</label><input id="supCeo" type="text" value="김OO"></div>
+        <div class="field"><label for="supBizNo">사업자등록번호</label><input id="supBizNo" type="text" value="000-00-00000"></div>
+        <div class="field"><label for="supPhone">연락처</label><input id="supPhone" type="text" value="000-0000-0000"></div>
+        <div class="field span2"><label for="supAddr">주소</label><input id="supAddr" type="text" value="충남 아산시 OO로 00, 2층"></div>
+        <div class="field span2"><label for="supAccount">입금 계좌</label><input id="supAccount" type="text" value="OO은행 000-000000-00000 (예금주 OO인테리어)"></div>
+      </div>
+      <div class="uploads">
+        <div class="upload-box">
+          <div class="upload-thumb" id="logoThumb">OO</div>
+          <div class="upload-meta"><b>로고 자리</b><span id="logoName">없음 · 기본 마크 사용</span></div>
+          <div class="upload-actions">
+            <label class="mini-btn" for="logoFile">업로드</label>
+            <button type="button" class="mini-btn" id="logoClear" hidden>삭제</button>
+          </div>
+          <input id="logoFile" type="file" accept="image/*" hidden>
+        </div>
+        <div class="upload-box">
+          <div class="upload-thumb" id="sealThumb">인</div>
+          <div class="upload-meta"><b>직인 자리</b><span id="sealName">기본 직인 사용</span></div>
+          <div class="upload-actions">
+            <label class="mini-btn" for="sealFile">업로드</label>
+            <button type="button" class="mini-btn" id="sealClear" hidden>삭제</button>
+          </div>
+          <input id="sealFile" type="file" accept="image/*" hidden>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 고객 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">3</span>받는 분 (고객)</div>
+        <div class="card-hint">가상 고객 정보</div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="cusName">고객명 / 상호</label><input id="cusName" type="text" value="고객 A"></div>
+        <div class="field"><label for="cusContact">연락처 (선택)</label><input id="cusContact" type="text" value="" placeholder="예: 000-0000-0000"></div>
+        <div class="field span2"><label for="cusAddr">현장 / 주소</label><input id="cusAddr" type="text" value="아산 OO아파트 32평 리모델링 현장"></div>
+      </div>
+    </div>
+
+    <!-- 4. 품목 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">4</span>품목 · 단가</div>
+        <div class="card-hint">수량 × 단가 = 금액 자동</div>
+      </div>
+      <div class="preset-row" id="presetRow" aria-label="품목·단가 프리셋">
+        <span class="preset-label">품목·단가 프리셋 — 누르면 한 줄 추가 (PREMIUM 기능)</span>
+      </div>
+      <div class="items-head" aria-hidden="true">
+        <span>품목 / 규격·내용</span><span>수량</span><span>단가(원)</span><span>금액(원)</span><span></span>
+      </div>
+      <div id="itemsBody"></div>
+      <button type="button" class="add-row-btn" id="addRowBtn">＋ 품목 한 줄 추가</button>
+      <div class="items-foot">
+        <span>입력값은 이 브라우저에만 저장됩니다</span>
+        <span>합계 <b id="itemsCountFoot">0</b>건</span>
+      </div>
+    </div>
+
+    <!-- 5. 할인 / 부가세 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">5</span>할인 · 부가세</div>
+        <div class="card-hint">VAT 10% 자동 계산</div>
+      </div>
+      <div class="grid2">
+        <div class="field span2">
+          <label for="discount">할인 금액</label>
+          <div class="unit-wrap"><input id="discount" type="number" min="0" step="1000" value="100000"><span class="unit">원</span></div>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <div class="toggle-row">
+        <div class="t-meta">
+          <b>부가세 10% 자동 계산</b>
+          <span>끄면 면세/별도 표기 없이 공급가액만 합계에 반영</span>
+        </div>
+        <label class="switch" aria-label="부가세 10% 자동 계산">
+          <input type="checkbox" id="vatToggle" checked>
+          <span class="track"></span>
+          <span class="knob"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 6. 메모 -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="num">6</span>안내 문구</div>
+        <div class="card-hint">문서 하단에 그대로 인쇄</div>
+      </div>
+      <div class="field">
+        <label for="notes" class="sr-only" style="position:absolute;left:-9999px">안내 문구</label>
+        <textarea id="notes" rows="3">· 공사 기간: 착공일로부터 약 5일
+· 계약금 30% / 잔금 70% (준공 후)
+· 자재 시세 변동 시 재견적될 수 있습니다</textarea>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================== PREVIEW ===================== -->
+  <section class="preview-wrap" aria-label="A4 미리보기">
+    <div class="preview-head">
+      <span class="pill-live"><i aria-hidden="true"></i>실시간 A4 미리보기</span>
+      <span class="meta">210 × 297 mm · 인쇄 그대로 저장</span>
+    </div>
+    <div class="paper-scroll">
+      <article class="sheet" id="sheet" aria-label="견적서 A4 미리보기"></article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- helpers ---------------- */
+  var nf = new Intl.NumberFormat('ko-KR');
+  function won(n) { return nf.format(Math.round(Number(n) || 0)); }
+  function num(v) { var n = Number(String(v == null ? '' : v).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : 0; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function addDays(iso, days) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '-';
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    d.setUTCDate(d.getUTCDate() + Math.max(0, Math.round(num(days))));
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function wonDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '-';
+    return m[1] + '.' + m[2] + '.' + m[3];
+  }
+  /* Korean amount in words: 4015000 -> 사백일만오천원정 */
+  function koreanAmount(n) {
+    n = Math.round(Math.abs(Number(n) || 0));
+    if (n === 0) return '영원';
+    if (n > 999999999999999) return won(n) + '원';
+    var digits = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+    var small = ['', '십', '백', '천'];
+    var big = ['', '만', '억', '조'];
+    var str = String(n), out = [], groupIdx = 0;
+    for (var i = str.length; i > 0; i -= 4, groupIdx++) {
+      var part = str.slice(Math.max(0, i - 4), i);
+      var val = parseInt(part, 10);
+      if (!val) continue;
+      var seg = '', p = ('0000' + part).slice(-4);
+      for (var j = 0; j < 4; j++) {
+        var d = +p[j], unit = small[3 - j];
+        if (!d) continue;
+        if (d === 1 && j < 3) seg += unit; else seg += digits[d] + unit;
+      }
+      out.unshift(seg + big[groupIdx]);
+    }
+    return out.join('') + '원정';
+  }
+
+  /* ---------------- constants ---------------- */
+  var DOCS = {
+    quote: { title: '견 적 서', en: 'QUOTATION', prefix: 'Q', dueLabel: '유효기간', totalLabel: '견적 합계금액' },
+    bill: { title: '청 구 서', en: 'INVOICE', prefix: 'B', dueLabel: '납부기한', totalLabel: '청구 합계금액' },
+    statement: { title: '거 래 명 세 서', en: 'STATEMENT', prefix: 'T', dueLabel: '납기일', totalLabel: '합계금액' }
+  };
+  var PRESETS = [
+    { name: '실크벽지 도배', spec: '평당 시공 · 친환경 접착제', qty: 1, price: 1200000 },
+    { name: '강마루 교체', spec: '평당 자재·시공 포함', qty: 1, price: 1450000 },
+    { name: '욕실 타일 교체', spec: '철거·방수 포함 · 1.5평', qty: 1, price: 650000 },
+    { name: 'LED 조명 교체', spec: '등기구 포함', qty: 6, price: 45000 },
+    { name: '몰딩 · 걸레받이', spec: '32평 일괄 시공', qty: 1, price: 180000 },
+    { name: '입주청소', spec: '32평 · 새집증후군 제거 포함', qty: 1, price: 350000 },
+    { name: '출장 · 자재 운반', spec: '현장 1회', qty: 1, price: 50000 }
+  ];
+
+  var SAMPLE = {
+    doc: 'quote',
+    issueDate: '2026-12-22',
+    validDays: 14,
+    docNoSuffix: '2026-1222-001',
+    supplier: {
+      name: 'OO인테리어', ceo: '김OO', bizNo: '000-00-00000', phone: '000-0000-0000',
+      addr: '충남 아산시 OO로 00, 2층', account: 'OO은행 000-000000-00000 (예금주 OO인테리어)'
+    },
+    customer: { name: '고객 A', contact: '', addr: '아산 OO아파트 32평 리모델링 현장' },
+    items: [
+      { name: '거실 · 안방 도배', spec: '실크벽지 · 친환경 접착제', qty: 1, price: 1200000 },
+      { name: '거실 강마루 교체', spec: '평당 자재·시공 포함', qty: 1, price: 1450000 },
+      { name: '욕실 타일 교체', spec: '철거 · 방수 포함 · 1.5평', qty: 1, price: 650000 },
+      { name: 'LED 조명 교체', spec: '등기구 포함', qty: 6, price: 45000 },
+      { name: '몰딩 · 걸레받이', spec: '32평 일괄 시공', qty: 1, price: 180000 }
+    ],
+    discount: 100000,
+    vat: true,
+    notes: '· 공사 기간: 착공일로부터 약 5일\n· 계약금 30% / 잔금 70% (준공 후)\n· 자재 시세 변동 시 재견적될 수 있습니다',
+    logo: null,
+    seal: null
+  };
+
+  var STORE_KEY = 'pdf-quote-demo-v1';
+  var state = loadState();
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.supplier && Array.isArray(parsed.items)) return parsed;
+      }
+    } catch (e) {}
+    return clone(SAMPLE);
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------------- totals ---------------- */
+  function computeTotals() {
+    var gross = 0;
+    state.items.forEach(function (it) { gross += Math.round(num(it.qty) * num(it.price)); });
+    var discount = Math.min(Math.max(0, Math.round(num(state.discount))), gross);
+    var supply = gross - discount;
+    var vatAmt = state.vat ? Math.round(supply * 0.1) : 0;
+    var total = supply + vatAmt;
+    return { gross: gross, discount: discount, supply: supply, vat: vatAmt, total: total };
+  }
+
+  /* ---------------- elements ---------------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var sheet = $('sheet');
+  var itemsBody = $('itemsBody');
+  var presetRow = $('presetRow');
+
+  /* ---------------- bind simple fields ---------------- */
+  var bindings = [
+    ['issueDate', 'issueDate'], ['validDays', 'validDays'], ['docNoSuffix', 'docNoSuffix'],
+    ['supName', 'supplier.name'], ['supCeo', 'supplier.ceo'], ['supBizNo', 'supplier.bizNo'],
+    ['supPhone', 'supplier.phone'], ['supAddr', 'supplier.addr'], ['supAccount', 'supplier.account'],
+    ['cusName', 'customer.name'], ['cusContact', 'customer.contact'], ['cusAddr', 'customer.addr'],
+    ['discount', 'discount'], ['notes', 'notes']
+  ];
+  function setPath(obj, path, value) {
+    var parts = path.split('.'), cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+    cur[parts[parts.length - 1]] = value;
+  }
+  function getPath(obj, path) {
+    var parts = path.split('.'), cur = obj;
+    for (var i = 0; i < parts.length; i++) cur = cur[parts[i]];
+    return cur;
+  }
+  function syncFieldsFromState() {
+    bindings.forEach(function (b) { var el = $(b[0]); if (el) el.value = getPath(state, b[1]) == null ? '' : getPath(state, b[1]); });
+    $('vatToggle').checked = !!state.vat;
+  }
+  bindings.forEach(function (b) {
+    var el = $(b[0]);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var v = el.value;
+      if (el.type === 'number') v = num(v);
+      setPath(state, b[1], v);
+      saveState();
+      renderSheet();
+    });
+  });
+  $('vatToggle').addEventListener('change', function () {
+    state.vat = this.checked; saveState(); renderSheet();
+  });
+
+  /* ---------------- document tabs ---------------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.doc-tabs button'), function (btn) {
+    btn.addEventListener('click', function () {
+      state.doc = btn.getAttribute('data-doc');
+      Array.prototype.forEach.call(document.querySelectorAll('.doc-tabs button'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      saveState(); renderSheet();
+    });
+  });
+
+  /* ---------------- items ---------------- */
+  function renderPresets() {
+    PRESETS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'preset-chip';
+      b.innerHTML = '<span class="plus">＋</span>' + esc(p.name) + ' <span style="opacity:.55">' + won(p.price) + '</span>';
+      b.addEventListener('click', function () {
+        state.items.push({ name: p.name, spec: p.spec, qty: p.qty, price: p.price });
+        saveState(); renderItems(); renderSheet();
+        // scroll the new row into view
+        var last = itemsBody.lastElementChild;
+        if (last && last.scrollIntoView) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      presetRow.appendChild(b);
+    });
+  }
+
+  function renderItems() {
+    itemsBody.innerHTML = '';
+    state.items.forEach(function (it, idx) {
+      var row = document.createElement('div');
+      row.className = 'item-row';
+      row.setAttribute('data-idx', idx);
+      row.innerHTML =
+        '<div class="item-name-wrap">' +
+          '<input type="text" class="name" data-field="name" placeholder="품목명" aria-label="품목명 ' + (idx + 1) + '" value="' + esc(it.name) + '">' +
+          '<input type="text" class="spec" data-field="spec" placeholder="규격 · 내용" aria-label="규격 ' + (idx + 1) + '" value="' + esc(it.spec || '') + '">' +
+        '</div>' +
+        '<input type="number" class="num qty" data-field="qty" min="0" step="1" inputmode="decimal" aria-label="수량 ' + (idx + 1) + '" value="' + esc(it.qty) + '">' +
+        '<input type="number" class="num price" data-field="price" min="0" step="1000" inputmode="numeric" aria-label="단가 ' + (idx + 1) + '" value="' + esc(it.price) + '">' +
+        '<div class="item-amount" data-amt="' + idx + '">' + won(Math.round(num(it.qty) * num(it.price))) + '</div>' +
+        '<button type="button" class="del-btn" data-del="' + idx + '" title="이 줄 삭제" aria-label="' + esc(it.name || '품목') + ' 삭제">✕</button>';
+      itemsBody.appendChild(row);
+    });
+    updateItemFoot();
+  }
+
+  function updateItemFoot() {
+    var t = computeTotals();
+    $('itemsCountFoot').textContent = state.items.length + '건 · ' + won(t.gross) + '원';
+  }
+
+  itemsBody.addEventListener('input', function (e) {
+    var el = e.target;
+    var field = el.getAttribute && el.getAttribute('data-field');
+    if (!field) return;
+    var row = el.closest('.item-row');
+    var idx = +row.getAttribute('data-idx');
+    var it = state.items[idx];
+    if (!it) return;
+    it[field] = (field === 'qty' || field === 'price') ? num(el.value) : el.value;
+    var amtEl = row.querySelector('[data-amt]');
+    if (amtEl) amtEl.textContent = won(Math.round(num(it.qty) * num(it.price)));
+    updateItemFoot();
+    saveState();
+    renderSheet();
+  });
+
+  itemsBody.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-del]') : null;
+    if (!btn) return;
+    var idx = +btn.getAttribute('data-del');
+    state.items.splice(idx, 1);
+    saveState(); renderItems(); renderSheet();
+  });
+
+  $('addRowBtn').addEventListener('click', function () {
+    state.items.push({ name: '', spec: '', qty: 1, price: 0 });
+    saveState(); renderItems(); renderSheet();
+    var rows = itemsBody.querySelectorAll('.item-row');
+    var last = rows[rows.length - 1];
+    if (last) { var inp = last.querySelector('input.name'); if (inp) inp.focus(); }
+  });
+
+  /* ---------------- uploads (logo / seal) ---------------- */
+  function bindUpload(fileId, clearId, thumbId, nameId, key, defaultThumb, defaultName) {
+    var fileEl = $(fileId), clearEl = $(clearId), thumb = $(thumbId), nameEl = $(nameId);
+    fileEl.addEventListener('change', function () {
+      var f = fileEl.files && fileEl.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        state[key] = r.result; saveState(); renderUploads(); renderSheet();
+      };
+      r.readAsDataURL(f);
+    });
+    clearEl.addEventListener('click', function () {
+      state[key] = null; fileEl.value = ''; saveState(); renderUploads(); renderSheet();
+    });
+  }
+  function renderUploads() {
+    var lt = $('logoThumb'), ln = $('logoName'), lc = $('logoClear');
+    if (state.logo) { lt.innerHTML = '<img alt="업로드한 로고" src="' + state.logo + '">'; ln.textContent = '업로드한 로고 사용 중'; lc.hidden = false; }
+    else { lt.textContent = 'OO'; ln.textContent = '없음 · 기본 마크 사용'; lc.hidden = true; }
+    var st = $('sealThumb'), sn = $('sealName'), sc = $('sealClear');
+    if (state.seal) { st.innerHTML = '<img alt="업로드한 직인" src="' + state.seal + '">'; sn.textContent = '업로드한 직인 사용 중'; sc.hidden = false; }
+    else { st.textContent = '인'; sn.textContent = '기본 직인 사용'; sc.hidden = true; }
+  }
+  bindUpload('logoFile', 'logoClear', 'logoThumb', 'logoName', 'logo');
+  bindUpload('sealFile', 'sealClear', 'sealThumb', 'sealName', 'seal');
+
+  /* ---------------- sheet render ---------------- */
+  function renderSheet() {
+    var doc = DOCS[state.doc] || DOCS.quote;
+    var s = state.supplier, c = state.customer;
+    var t = computeTotals();
+    var issue = wonDate(state.issueDate);
+    var due = wonDate(addDays(state.issueDate, state.validDays));
+    var docNo = doc.prefix + '-' + (state.docNoSuffix || '');
+
+    var rowsHtml = '';
+    if (!state.items.length) {
+      rowsHtml = '<tr class="empty"><td colspan="5">품목을 추가하면 이곳에 자동으로 표시됩니다</td></tr>';
+    } else {
+      state.items.forEach(function (it, i) {
+        var amt = Math.round(num(it.qty) * num(it.price));
+        rowsHtml +=
+          '<tr>' +
+            '<td class="no">' + (i + 1) + '</td>' +
+            '<td><div class="nm">' + (esc(it.name) || '<span style="color:#B3ADC9">품목명</span>') + '</div>' + (it.spec ? '<div class="sp">' + esc(it.spec) + '</div>' : '') + '</td>' +
+            '<td class="r">' + won(num(it.qty)) + '</td>' +
+            '<td class="r">' + won(num(it.price)) + '</td>' +
+            '<td class="r">' + won(amt) + '</td>' +
+          '</tr>';
+      });
+      rowsHtml += '<tr class="end"><td colspan="5">— 이하 여백 —</td></tr>';
+    }
+
+    var logoHtml = state.logo
+      ? '<div class="s-logo"><img alt="로고" src="' + state.logo + '"></div>'
+      : '<div class="s-logo" aria-hidden="true">' + esc((s.name || 'OO').slice(0, 2)) + '</div>';
+    var sealInner = state.seal
+      ? '<img alt="직인" src="' + state.seal + '">'
+      : (esc(s.name || 'OO인테리어').slice(0, 7) + '<br>대표이사 인');
+    var supplyRows;
+    if (t.discount > 0) {
+      supplyRows =
+        '<div class="s-sum-row"><span>품목 합계</span><b>' + won(t.gross) + '</b></div>' +
+        '<div class="s-sum-row disc"><span>할인</span><b>−' + won(t.discount) + '</b></div>' +
+        '<div class="s-sum-row"><span>공급가액</span><b>' + won(t.supply) + '</b></div>';
+    } else {
+      supplyRows = '<div class="s-sum-row"><span>공급가액</span><b>' + won(t.supply) + '</b></div>';
+    }
+    var vatLabel = state.vat ? '부가세 (10%)' : '부가세 없음 (면세·별도 표기)';
+    var contactLine = c.contact ? ' · ' + esc(c.contact) : '';
+
+    sheet.innerHTML =
+      '<div class="sheet-top">' +
+        '<div class="s-brand">' +
+          logoHtml +
+          '<div>' +
+            '<h3>' + esc(s.name || '상호') + '</h3>' +
+            '<p><b>대표</b> ' + esc(s.ceo || '-') + ' &nbsp;·&nbsp; <b>사업자등록번호</b> ' + esc(s.bizNo || '-') + '<br>' +
+            '<b>주소</b> ' + esc(s.addr || '-') + '<br>' +
+            '<b>연락처</b> ' + esc(s.phone || '-') + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="s-title-wrap">' +
+          '<h1 class="s-title">' + doc.title + '</h1>' +
+          '<div class="s-title-en">' + doc.en + '</div>' +
+          '<div class="s-meta">' +
+            '<div><b>발행일</b> ' + issue + '</div>' +
+            '<div class="docno">No. ' + esc(docNo) + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="s-party">' +
+        '<div>' +
+          '<div class="to"><span class="label">수신</span>' + esc(c.name || '고객') + ' 귀중</div>' +
+          '<div class="to-addr">' + esc(c.addr || '-') + contactLine + '</div>' +
+        '</div>' +
+        '<div class="period">' +
+          '<div>' + doc.dueLabel + ' <b>' + due + '</b> 까지</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<table class="s-table">' +
+        '<colgroup><col class="c-no"><col><col class="c-qty"><col class="c-price"><col class="c-amt"></colgroup>' +
+        '<thead><tr><th>NO</th><th>품목 · 규격</th><th class="r">수량</th><th class="r">단가</th><th class="r">금액</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+
+      '<div class="s-total-wrap">' +
+        '<div class="s-words">' +
+          '<div class="words-box"><div class="words-label">' + doc.totalLabel + ' (한글)</div><div class="words-val">일금 ' + koreanAmount(t.total) + '</div></div>' +
+          '<div class="deposit"><b>입금 계좌</b> ' + esc(s.account || '-') + '</div>' +
+        '</div>' +
+        '<div class="s-sum">' +
+          supplyRows +
+          '<div class="s-sum-row"><span>' + vatLabel + '</span><b>' + won(t.vat) + '</b></div>' +
+          '<div class="s-sum-row grand"><span>' + doc.totalLabel + '</span><b>' + won(t.total) + '원</b></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="s-notes"><div class="nt-title">안내 사항</div><div class="nt-body">' + (esc(state.notes) || '-') + '</div></div>' +
+
+      '<div class="s-seal-area" aria-hidden="true"><div class="s-seal">' + sealInner + '</div></div>' +
+
+      '<div class="sheet-foot">' +
+        '<div class="sheet-legal">' +
+          '<span>본 문서는 내부/고객 안내용 ' + (state.doc === 'quote' ? '견적서' : state.doc === 'bill' ? '청구서' : '거래명세서') + '이며, 세무 신고·전자세금계산서 발행을 대신하지 않습니다.</span>' +
+          '<span class="demo-flag">예시 데모 · 가상 업체·가상 금액</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- print / reset ---------------- */
+  $('printBtn').addEventListener('click', function () { window.print(); });
+  $('resetBtn').addEventListener('click', function () {
+    state = clone(SAMPLE);
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    saveState();
+    syncFieldsFromState();
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tabs button'), function (b) {
+      var on = b.getAttribute('data-doc') === state.doc;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderUploads();
+    renderItems();
+    renderSheet();
+  });
+
+  /* ---------------- init ---------------- */
+  function init() {
+    syncFieldsFromState();
+    Array.prototype.forEach.call(document.querySelectorAll('.doc-tabs button'), function (b) {
+      var on = b.getAttribute('data-doc') === state.doc;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderPresets();
+    renderUploads();
+    renderItems();
+    renderSheet();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
