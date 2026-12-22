@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모두디자인 (제안용 데모)</title>
+<style>
+  :root { --ink:#1f2328; --sub:#5b6470; --line:#e3e6ea; --bg:#f7f6f3; --accent:#8a5a2b; --accent-soft:#f3ebe2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  .wrap { max-width:560px; margin:0 auto; padding:20px 16px 96px; }
+  .demo-badge { font-size:12px; color:var(--sub); text-align:center; margin-bottom:12px; }
+  header h1 { font-size:24px; margin:0 0 4px; }
+  header p { margin:0 0 20px; color:var(--sub); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .card h2 { font-size:17px; margin:0 0 12px; }
+  label.q { display:block; font-weight:600; margin:14px 0 6px; font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips input { display:none; }
+  .chips label { border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:14px; cursor:pointer; background:#fff; }
+  .chips input:checked + label { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .area-val { font-weight:700; color:var(--accent); }
+  .result { margin-top:16px; padding:14px; background:var(--accent-soft); border-radius:10px; }
+  .result .big { font-size:22px; font-weight:800; color:var(--accent); }
+  .result small { display:block; color:var(--sub); margin-top:6px; font-size:12px; }
+  .faq-log { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+  .bubble { padding:9px 12px; border-radius:12px; font-size:14px; max-width:85%; }
+  .bot { background:#f1f2f4; align-self:flex-start; }
+  .me { background:var(--accent); color:#fff; align-self:flex-end; }
+  .quick { display:flex; flex-wrap:wrap; gap:6px; }
+  .quick button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  input[type=text], input[type=tel], textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:15px; font-family:inherit; }
+  textarea { min-height:70px; resize:vertical; }
+  .consent { font-size:13px; color:var(--sub); background:#fafafa; border:1px solid var(--line); border-radius:8px; padding:10px; margin-top:12px; }
+  .consent label { display:flex; gap:8px; align-items:flex-start; color:var(--ink); font-weight:600; margin-top:8px; }
+  button.primary { width:100%; margin-top:14px; padding:13px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  button.primary:disabled { background:#c9c3bc; cursor:not-allowed; }
+  .done { display:none; text-align:center; padding:12px; color:var(--accent); font-weight:700; }
+  footer { text-align:center; font-size:12px; color:var(--sub); margin-top:20px; }
+
+  .hero { background:linear-gradient(135deg,#efe6da,#f7f2ea); border-radius:16px; padding:28px 20px; margin-bottom:16px; }
+  .hero h1 { font-size:26px; margin:0 0 6px; }
+  .hero p { margin:0 0 16px; color:var(--sub); }
+  .hero a { display:inline-block; background:var(--accent); color:#fff; padding:11px 18px; border-radius:10px; text-decoration:none; font-weight:700; }
+  .str { display:grid; gap:10px; }
+  .str div { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .str b { display:block; margin-bottom:4px; }
+  .gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .gallery div { aspect-ratio:1; background:#e9e3da; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--sub); text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-badge">※ 모두디자인 제안용 데모예요. 해당 업체의 공식 페이지가 아니에요. 문구·단가·사진은 예시이고 대표님 자료로 바꿔 드려요.</div>
+  <header class="hero">
+    <h1>모두디자인</h1>
+    <p>우리 집에 꼭 맞는 리모델링, 견적부터 투명하게</p>
+    <a href="#estimate">30초 예상 견적 보기</a>
+  </header>
+  <section class="card"><h2>왜 모두디자인인가요</h2><div class="str"><div><b>투명한 견적</b>30초 예상 견적으로 대략적인 비용을 먼저 확인해요.</div><div><b>맞춤 설계</b>생활 패턴에 맞춘 공간 설계를 제안해요.</div><div><b>꼼꼼한 사후관리</b>시공 후에도 문제가 생기면 바로 확인해요.</div></div></section>
+  <section class="card"><h2>시공 사례</h2><div class="gallery"><div>시공 사진<br>자리</div><div>시공 사진<br>자리</div><div>시공 사진<br>자리</div><div>시공 사진<br>자리</div><div>시공 사진<br>자리</div><div>시공 사진<br>자리</div></div></section>
+
+  <!-- 1. 30초 견적 -->
+  <section class="card" id="estimate">
+    <h2>① 30초 예상 견적</h2>
+
+    <label class="q">공사 범위</label>
+    <div class="chips" id="scope">
+      <input type="radio" name="scope" id="s-full" value="full" checked><label for="s-full">전체 리모델링</label>
+      <input type="radio" name="scope" id="s-part" value="part"><label for="s-part">부분 공사</label>
+    </div>
+
+    <div id="full-opts">
+      <label class="q">평수 <span class="area-val" id="area-val">32평</span></label>
+      <input type="range" id="area" min="15" max="60" value="32">
+
+      <label class="q">마감재 등급</label>
+      <div class="chips">
+        <input type="radio" name="grade" id="g1" value="1" checked><label for="g1">실속형</label>
+        <input type="radio" name="grade" id="g2" value="2"><label for="g2">표준형</label>
+        <input type="radio" name="grade" id="g3" value="3"><label for="g3">고급형</label>
+      </div>
+
+      <label class="q">추가 옵션</label>
+      <div class="chips">
+        <input type="checkbox" id="o-ext" value="ext"><label for="o-ext">베란다 확장</label>
+        <input type="checkbox" id="o-sash" value="sash"><label for="o-sash">샷시 교체</label>
+        <input type="checkbox" id="o-sys" value="sys"><label for="o-sys">시스템 에어컨</label>
+      </div>
+    </div>
+
+    <div id="part-opts" style="display:none">
+      <label class="q">원하는 공사 (여러 개 선택)</label>
+      <div class="chips">
+        <input type="checkbox" id="p-bath" value="bath"><label for="p-bath">욕실 1개</label>
+        <input type="checkbox" id="p-kit" value="kit"><label for="p-kit">주방</label>
+        <input type="checkbox" id="p-wall" value="wall"><label for="p-wall">도배·장판</label>
+        <input type="checkbox" id="p-floor" value="floor"><label for="p-floor">마루</label>
+        <input type="checkbox" id="p-light" value="light"><label for="p-light">조명</label>
+      </div>
+      <label class="q">평수 <span class="area-val" id="area2-val">32평</span></label>
+      <input type="range" id="area2" min="15" max="60" value="32">
+    </div>
+
+    <div class="result">
+      예상 견적
+      <div class="big" id="price">-</div>
+      <small>현장 실측 전 대략적인 범위예요. 정확한 견적은 무료 방문 상담 후 안내드려요.</small>
+    </div>
+  </section>
+
+  <!-- 2. FAQ 챗봇 -->
+  <section class="card" id="faq">
+    <h2>② 자주 묻는 질문</h2>
+    <div class="faq-log" id="log">
+      <div class="bubble bot">안녕하세요! 궁금한 걸 눌러 보세요 🙂</div>
+    </div>
+    <div class="quick" id="quick"></div>
+  </section>
+
+  <!-- 3. 상담 신청 -->
+  <section class="card" id="contact">
+    <h2>③ 무료 방문 상담 신청</h2>
+    <form id="form">
+      <label class="q" for="name">이름</label>
+      <input type="text" id="name" required>
+      <label class="q" for="phone">연락처</label>
+      <input type="tel" id="phone" placeholder="010-0000-0000" required>
+      <label class="q" for="memo">아파트명 · 희망 시기 (선택)</label>
+      <textarea id="memo" placeholder="예) OO아파트 32평, 3월 입주 전"></textarea>
+
+      <div class="consent">
+        <b>개인정보 수집·이용 동의 (필수)</b><br>
+        · 수집 항목: 이름, 연락처, 상담 메모<br>
+        · 이용 목적: 견적 상담 연락<br>
+        · 보유 기간: 상담 종료 후 6개월 뒤 파기<br>
+        · 동의하지 않으실 수 있으나, 이 경우 상담 신청이 어려워요.
+        <label><input type="checkbox" id="agree"> 위 내용에 동의합니다</label>
+      </div>
+
+      <button type="submit" class="primary" id="submit" disabled>상담 신청하기</button>
+      <div class="done" id="done">신청됐어요! 영업일 기준 하루 안에 연락드릴게요. (데모라 실제 전송은 되지 않아요)</div>
+    </form>
+  </section>
+
+  <footer>모두디자인 제안용 데모 · 실제 운영 페이지가 아니에요</footer>
+</div>
+
+<script>
+// ---- 예시 단가 (업체별로 여기만 수정) ----
+const RATE_FULL = { 1: 1500000, 2: 2000000, 3: 2800000 }; // 평당
+const OPT = { ext: 3000000, sash: 6000000, sys: 4500000 };  // 고정액
+const PART = { bath: 4500000, kit: 6000000, floor: null, wall: null, light: 1500000 };
+const PER_PY = { wall: 150000, floor: 250000 };              // 평당
+const SPREAD = 0.15; // ± 범위
+
+const $ = s => document.querySelector(s);
+function fmt(n){ const man = Math.round(n/10000/10)*10; return man.toLocaleString('ko-KR') + '만원'; }
+
+function calc(){
+  const scope = document.querySelector('input[name=scope]:checked').value;
+  $('#full-opts').style.display = scope === 'full' ? '' : 'none';
+  $('#part-opts').style.display = scope === 'part' ? '' : 'none';
+  let total = 0;
+  if (scope === 'full') {
+    const area = +$('#area').value; $('#area-val').textContent = area + '평';
+    const g = +document.querySelector('input[name=grade]:checked').value;
+    total = area * RATE_FULL[g];
+    ['ext','sash','sys'].forEach(k => { if ($('#o-'+k).checked) total += OPT[k]; });
+  } else {
+    const area = +$('#area2').value; $('#area2-val').textContent = area + '평';
+    ['bath','kit','light'].forEach(k => { if ($('#p-'+k).checked) total += PART[k]; });
+    ['wall','floor'].forEach(k => { if ($('#p-'+k).checked) total += area * PER_PY[k]; });
+  }
+  $('#price').textContent = total ? `${fmt(total*(1-SPREAD))} ~ ${fmt(total*(1+SPREAD))}` : '공사를 골라 주세요';
+}
+document.querySelectorAll('#estimate input').forEach(el => el.addEventListener('input', calc));
+calc();
+
+// ---- FAQ 챗봇 (규칙 기반, 외부 API 없음 → 유지비 0원) ----
+const FAQ = [
+  ['공사 기간은 얼마나 걸려요?', '32평 전체 리모델링 기준 보통 4~6주예요. 부분 공사는 욕실 3~4일, 도배·장판 1~2일 정도예요.'],
+  ['견적은 무료인가요?', '방문 상담과 실측 후 상세 견적까지 무료로 안내드려요.'],
+  ['살면서 공사 가능해요?', '부분 공사(도배·조명 등)는 가능해요. 전체 리모델링은 먼지·소음 때문에 비우시는 걸 권해요.'],
+  ['A/S는 어떻게 돼요?', '시공 후 1년 무상 A/S를 드려요. 사진 보내주시면 먼저 확인해 드려요.'],
+  ['결제는 어떻게 나눠요?', '보통 계약금 10% · 중도금 40% · 잔금 50%로 나눠요.'],
+  ['관리사무소 신고는요?', '공사 동의서와 관리사무소 신고는 저희가 대신 챙겨 드려요.']
+];
+const log = $('#log'), quick = $('#quick');
+FAQ.forEach(([q,a]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = q;
+  b.onclick = () => { add(q,'me'); setTimeout(() => add(a,'bot'), 300); };
+  quick.appendChild(b);
+});
+function add(t, who){ const d = document.createElement('div'); d.className = 'bubble ' + who; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+
+// ---- 상담 폼: 동의해야 제출 가능 ----
+$('#agree').addEventListener('change', e => $('#submit').disabled = !e.target.checked);
+$('#form').addEventListener('submit', e => { e.preventDefault(); $('#done').style.display = 'block'; $('#submit').style.display = 'none'; });
+</script>
+</body>
+</html>
